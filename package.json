@@ -1,0 +1,21 @@
+{
+  "name": "qa-flake-audit",
+  "version": "1.0.0",
+  "description": "Static-analysis CLI that scans Playwright/Cypress-style test suites for flakiness risks and generates a prioritized Markdown or JSON audit report.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": { "qa-flake-audit": "dist/cli.js" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test test/rules.test.ts test/report.test.ts test/cli.test.ts",
+    "audit:demo": "node --import tsx src/cli.ts examples/flaky-suite --format md --out examples/sample-report.md"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.3"
+  }
+}

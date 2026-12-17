@@ -13,6 +13,11 @@ const SEVERITY_RANK: Record<Severity | 'none', number> = {
   low: 2,
 };
 
+type Parsed =
+  | { kind: 'run'; options: CliOptions }
+  | { kind: 'help' }
+  | { kind: 'version' };
+
 function printHelp(): void {
   process.stdout.write(
     `Usage: qa-flake-audit [path] [options]
@@ -22,7 +27,8 @@ flakiness risks and prints a prioritized Markdown or JSON report.
 
 By default only test/config files are scanned (*.spec.*, *.test.*,
 *.config.*, *.setup.*). node_modules, .git, dist, playwright-report,
-test-results, coverage, build and .next are skipped.
+test-results, coverage, build and .next are skipped. Blank lines and
+comment lines are ignored.
 
 Options:
   --format <md|json>  Report format (default: md)
@@ -41,7 +47,7 @@ Examples:
   );
 }
 
-function parseArgs(argv: string[]): CliOptions | { mode: 'help' } | { mode: 'version' } {
+function parseArgs(argv: string[]): Parsed {
   const options: CliOptions = {
     path: '.',
     format: 'md',
@@ -52,12 +58,13 @@ function parseArgs(argv: string[]): CliOptions | { mode: 'help' } | { mode: 'ver
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--help') return { mode: 'help' };
-    if (arg === '--version') return { mode: 'version' };
+    if (arg === undefined) continue;
+    if (arg === '--help') return { kind: 'help' };
+    if (arg === '--version') return { kind: 'version' };
     if (arg === '--all') { options.all = true; continue; }
 
     if (arg.startsWith('--')) {
-      const [key, value] = arg.split(/=(.*)/s) as [string, string | undefined];
+      const [key, value] = arg.split(/=(.*)/s);
       if (value !== undefined) {
         if (key === '--format') options.format = value as 'md' | 'json';
         else if (key === '--out') options.out = value;
@@ -66,13 +73,13 @@ function parseArgs(argv: string[]): CliOptions | { mode: 'help' } | { mode: 'ver
         continue;
       }
       const next = argv[i + 1];
-      if (key === '--format' && next) {
+      if (key === '--format' && next !== undefined) {
         options.format = next as 'md' | 'json';
         i += 1;
-      } else if (key === '--out' && next) {
+      } else if (key === '--out' && next !== undefined) {
         options.out = next;
         i += 1;
-      } else if (key === '--fail-on' && next) {
+      } else if (key === '--fail-on' && next !== undefined) {
         options.failOn = next as Severity | 'none';
         i += 1;
       } else {
@@ -84,23 +91,23 @@ function parseArgs(argv: string[]): CliOptions | { mode: 'help' } | { mode: 'ver
     options.path = arg;
   }
 
-  return options;
+  return { kind: 'run', options };
 }
 
 export function main(argv: string[]): number {
   try {
     const parsed = parseArgs(argv);
 
-    if (parsed.mode === 'version') {
+    if (parsed.kind === 'version') {
       process.stdout.write(`qa-flake-audit v${VERSION}\n`);
       return 0;
     }
-    if (parsed.mode === 'help') {
+    if (parsed.kind === 'help') {
       printHelp();
       return 0;
     }
 
-    const options = parsed;
+    const options = parsed.options;
 
     const validFormats = ['md', 'json'] as const;
     if (!validFormats.includes(options.format)) {
@@ -132,7 +139,10 @@ export function main(argv: string[]): number {
     const failOn = options.failOn;
     if (failOn !== 'none') {
       const worst = worstSeverity(result.findings);
-      if (worst !== undefined && SEVERITY_RANK[worst] <= SEVERITY_RANK[failOn]) {
+      if (
+        worst !== undefined &&
+        SEVERITY_RANK[worst] <= SEVERITY_RANK[failOn as Severity | 'none']
+      ) {
         return 1;
       }
     }

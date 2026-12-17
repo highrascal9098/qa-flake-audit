@@ -57,6 +57,7 @@ function scanFile(
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    if (line === undefined) continue;
     if (isIgnoredLine(line)) continue;
     for (const rule of rules) {
       const code = rule.match(line);

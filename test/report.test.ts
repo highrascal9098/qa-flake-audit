@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import { strict as assert } from 'node:assert/strict';
-import { formatMarkdown, formatJson, formatReport, summarize } from '../src/report.ts';
+import { formatMarkdown, formatJson, formatReport, summarize } from '../src/report';
 
 const result = {
   target: 'examples/flaky-suite',

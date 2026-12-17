@@ -1,4 +1,4 @@
-import type { Finding, Report, Rule } from './types';
+import type { Finding, Report, Rule, Severity } from './types';
 import { RULES, severityRank } from './rules';
 
 function escapeHtml(value: string): string {

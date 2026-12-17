@@ -3,8 +3,8 @@ import { strict as assert } from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { scanDir } from '../src/scanner.ts';
-import { RULES } from '../src/rules.ts';
+import { scanDir } from '../src/scanner';
+import { RULES } from '../src/rules';
 
 function fixtureDir(files: Record<string, string>): string {
   const dir = mkdtempSync(join(tmpdir(), 'qa-flake-audit-'));
@@ -34,15 +34,15 @@ describe('rules', () => {
     assert.strictEqual(result.filesScanned, 1);
 
     const byLine = new Map(result.findings.map((f) => [f.line, f.rule]));
-    assert.strictEqual(byLine.get(1), 'no-hard-wait');
-    assert.strictEqual(byLine.get(2), 'no-test-only');
-    assert.strictEqual(byLine.get(3), 'no-page-pause');
-    assert.strictEqual(byLine.get(4), 'no-networkidle');
-    assert.strictEqual(byLine.get(5), 'no-nth-child-selector');
-    assert.strictEqual(byLine.get(6), 'no-random-data');
-    assert.strictEqual(byLine.get(7), 'no-manual-timeout');
-    assert.strictEqual(byLine.get(8), 'no-retries');
-    assert.strictEqual(byLine.get(9), 'no-serial-mode');
+    assert.strictEqual(byLine.get(1)!, 'no-hard-wait');
+    assert.strictEqual(byLine.get(2)!, 'no-test-only');
+    assert.strictEqual(byLine.get(3)!, 'no-page-pause');
+    assert.strictEqual(byLine.get(4)!, 'no-networkidle');
+    assert.strictEqual(byLine.get(5)!, 'no-nth-child-selector');
+    assert.strictEqual(byLine.get(6)!, 'no-random-data');
+    assert.strictEqual(byLine.get(7)!, 'no-manual-timeout');
+    assert.strictEqual(byLine.get(8)!, 'no-retries');
+    assert.strictEqual(byLine.get(9)!, 'no-serial-mode');
   });
 
   test('no-retries ignores retries: 0', () => {
@@ -65,8 +65,8 @@ describe('rules', () => {
     const result = scanDir(dir, { all: false });
     assert.strictEqual(result.filesScanned, 1);
     assert.strictEqual(result.findings.length, 1);
-    assert.strictEqual(result.findings[0].line, 4);
-    assert.strictEqual(result.findings[0].rule, 'no-hard-wait');
+    assert.strictEqual(result.findings[0]!.line, 4);
+    assert.strictEqual(result.findings[0]!.rule, 'no-hard-wait');
   });
 
   test('blank lines are ignored', () => {
@@ -75,7 +75,7 @@ describe('rules', () => {
     });
     const result = scanDir(dir, { all: false });
     assert.strictEqual(result.findings.length, 1);
-    assert.strictEqual(result.findings[0].line, 3);
+    assert.strictEqual(result.findings[0]!.line, 3);
   });
 
   test('clean file produces zero findings', () => {
@@ -133,7 +133,7 @@ test('scanner ignores node_modules and non-test files by default', () => {
 
   assert.strictEqual(result.filesScanned, 1);
   assert.strictEqual(result.findings.length, 1);
-  assert.strictEqual(result.findings[0].file, 'suite.spec.ts');
+  assert.strictEqual(result.findings[0]!.file, 'suite.spec.ts');
 });
 
 test('scanner with --all scans ts/js files but still skips skipped dirs', () => {

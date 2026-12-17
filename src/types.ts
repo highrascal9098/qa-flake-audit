@@ -21,6 +21,7 @@ export interface AuditResult {
   target: string;
   filesScanned: number;
   findings: Finding[];
+  summary: Summary;
 }
 
 export interface Summary {
